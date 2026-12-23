@@ -105,6 +105,8 @@ enum Lectionary {
             case 815:  return gc(L, 1, 39, 56)   // 성모 승천 대축일
             case 824:  return gc(J, 1, 45, 51)   // 성 바르톨로메오 사도 축일
             case 914:  return gc(J, 3, 13, 17)   // 성 십자가 현양 축일
+            case 920:                        // 한국 순교자 대축일 (고유 대축일: 연중 주일보다 상위)
+                       return gc(L, 9, 23, 26)
             case 921:  return gc(M, 9, 9, 13)    // 성 마태오 사도 복음사가 축일
             case 1018: return gc(L, 10, 1, 9)   // 성 루카 복음사가 축일
             case 1028: return gc(L, 6, 12, 16)   // 성 시몬과 성 유다 사도 축일
@@ -193,6 +195,7 @@ enum Lectionary {
             case 815:  return "성모 승천 대축일"
             case 824:  return "성 바르톨로메오 사도 축일"
             case 914:  return "성 십자가 현양 축일"
+            case 920:  return "성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자들 대축일"
             case 921:  return "성 마태오 사도 복음사가 축일"
             case 929:  return "성 미카엘, 성 가브리엘, 성 라파엘 대천사 축일"
             case 1018: return "성 루카 복음사가 축일"
