@@ -106,10 +106,13 @@ enum LiturgicalCalendar {
     }
 
     // First Sunday of Advent = 4th Sunday before Christmas (incl. Christmas itself)
+    /// The 4th Sunday of Advent is the last Sunday *strictly before* Christmas: when
+    /// Dec 25 itself falls on a Sunday it is Christmas, not Advent, so the Sunday a
+    /// week earlier is meant. Measuring from Dec 24 keeps that case right.
     static func firstSundayOfAdvent(_ year: Int) -> Date {
-        let dec25 = LDate.make(year, 12, 25)
-        let sundayBeforeOrOnDec25 = LDate.previousOrSame(dec25, weekday: LDate.sunday)
-        return LDate.addWeeks(sundayBeforeOrOnDec25, -3)
+        let christmasEve = LDate.addDays(LDate.make(year, 12, 25), -1)
+        let fourthSundayOfAdvent = LDate.previousOrSame(christmasEve, weekday: LDate.sunday)
+        return LDate.addWeeks(fourthSundayOfAdvent, -3)
     }
 
     // Sunday after January 6 (Epiphany fixed on Jan 6 per Korean Catholic practice)
