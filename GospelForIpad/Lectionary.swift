@@ -81,6 +81,10 @@ enum Lectionary {
         let md = LDate.month(date) * 100 + LDate.day(date)
         let isSunday = LDate.dayOfWeek(date) == sunday
 
+        // Late Advent (Dec 17-24): fixed-date gospels replace the Advent weekday cycle.
+        // A Sunday inside that window is the 4th Sunday of Advent and keeps its own gospel.
+        if !isSunday, let lateAdvent = lateAdventGospel(md) { return lateAdvent }
+
         // Fixed-date solemnities & feasts (saint feasts skipped when on a Sunday).
         if !(saintFeastMDs.contains(md) && isSunday) {
             switch md {
@@ -164,7 +168,7 @@ enum Lectionary {
         let year = LDate.year(date)
         let md = LDate.month(date) * 100 + LDate.day(date)
         let isSunday = LDate.dayOfWeek(date) == sunday
-        let saintFeastMDs: [Int] = [125, 503, 514, 703, 1028, 1130] // Saint feasts that yield to Sunday
+        let saintFeastMDs: [Int] = [125, 503, 514, 531, 703, 722, 725, 810, 929, 1028, 1130] // Saint feasts that yield to Sunday
 
         // Fixed-date solemnities & feasts
         if !(saintFeastMDs.contains(md) && isSunday) {
@@ -178,14 +182,19 @@ enum Lectionary {
             case 425:  return "성 마르코 복음사가 축일"
             case 503:  return "성 필립보와 성 야고보 사도 축일"
             case 514:  return "성 마티아 사도 축일"
+            case 531:  return "복되신 동정 마리아의 방문 축일"
             case 624:  return "성 요한 세례자 탄생 대축일"
             case 629:  return "성 베드로와 성 바오로 사도 대축일"
             case 703:  return "성 토마스 사도 축일"
+            case 722:  return "성녀 마리아 막달레나 축일"
+            case 725:  return "성 야고보 사도 축일"
             case 806:  return "주님의 거룩한 변모 축일"
+            case 810:  return "성 라우렌시오 부제 순교자 축일"
             case 815:  return "성모 승천 대축일"
             case 824:  return "성 바르톨로메오 사도 축일"
             case 914:  return "성 십자가 현양 축일"
             case 921:  return "성 마태오 사도 복음사가 축일"
+            case 929:  return "성 미카엘, 성 가브리엘, 성 라파엘 대천사 축일"
             case 1018: return "성 루카 복음사가 축일"
             case 1028: return "성 시몬과 성 유다 사도 축일"
             case 1101: return "모든 성인 대축일"
@@ -241,18 +250,29 @@ enum Lectionary {
 
     // MARK: - Advent
 
+    /// Weeks 1-3 only: every Advent weekday in week 4 falls on Dec 19-24, which
+    /// `lateAdventGospel` has already answered from `properReading`.
     private static func adventGospel(_ pos: LiturgicalPosition) -> (Bible.Gospel, Int, Int, Int)? {
-        if pos.dayOfWeek != sunday {
-            if pos.week == 4 {
-                switch pos.dayOfWeek {
-                case 1, 2: return gc(M, 1, 18, 24)        // Monday, Tuesday
-                default:   return gc(L, 1, 26, 38)
-                }
-            }
-        }
-        return pos.dayOfWeek == sunday
+        pos.dayOfWeek == sunday
             ? adventSundayGospel(pos.week, pos.sundayCycle)
             : adventWeekdayGospel(pos.week, pos.dayOfWeek)
+    }
+
+    /// Dec 17-24 gospels, fixed by date rather than by weekday (Ordo Lectionum Missae).
+    /// Verified page by page against USCCB daily readings, Universalis and EWTN -
+    /// see docs/LECTIONARY.md section 3.
+    private static func lateAdventGospel(_ md: Int) -> (Bible.Gospel, Int, Int, Int)? {
+        switch md {
+        case 1217: return gc(M, 1, 1, 17)    // 예수 그리스도의 족보
+        case 1218: return gc(M, 1, 18, 25)   // 요셉에게 나타난 주님의 천사
+        case 1219: return gc(L, 1, 5, 25)    // 세례자 요한의 탄생 예고
+        case 1220: return gc(L, 1, 26, 38)   // 주님 탄생 예고
+        case 1221: return gc(L, 1, 39, 45)   // 마리아가 엘리사벳을 찾아가다
+        case 1222: return gc(L, 1, 46, 56)   // 마리아의 노래
+        case 1223: return gc(L, 1, 57, 66)   // 세례자 요한의 탄생
+        case 1224: return gc(L, 1, 67, 79)   // 즈카르야의 노래 (아침 미사)
+        default:   return nil
+        }
     }
 
     private static func adventSundayGospel(_ week: Int, _ cycle: SundayCycle) -> (Bible.Gospel, Int, Int, Int) {
